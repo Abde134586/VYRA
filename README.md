@@ -1,27 +1,25 @@
 # VYRA — Virtual Yield & Response Assistant
-**FARVEX product · Arabic-first Flutter mobile prototype**
+**منتج FARVEX · تطبيق Flutter لإدارة معلومات المتجر، بواجهة عربية أولاً.**
 
-## Current prototype features
-- Arabic RTL dark interface and bottom navigation
-- Dashboard overview
-- Product catalog (add/remove; local device persistence)
-- AI persona settings (language, tone, emojis, demo auto-reply toggle, instructions)
-- Store details and FAQ/knowledge entries saved locally
+## الميزات الحالية
+- واجهة داكنة بالعربية مع اتجاه RTL وتنقل سفلي بين الصفحات.
+- لوحة رئيسية مع اختصارات إلى الميزات وحالة البيانات المحلية.
+- كتالوج منتجات: إضافة المنتجات وحذفها مع حفظ الاسم والسعر والمخزون والوصف.
+- إعدادات محلية لأسلوب VYRA: اللغة والنبرة والرموز والتعليمات.
+- إعدادات المتجر وقاعدة معرفة للأسئلة والأجوبة، محفوظة على الجهاز.
+- انتقالات صفحات خفيفة، وتفاصيل حمراء وذهبية، مع مراعاة الشاشات الصغيرة.
 
-## Important prototype limits
-This build is **not connected to Instagram or a real AI model**. The auto-reply toggle is only a local demo setting. The inbox is a placeholder. Data is saved on the device only. No cloud backend, multi-user login, subscription payments, redemption codes, owner dashboard, Meta OAuth/webhooks, or production security are included yet.
+## حدود التطبيق بصراحة
+لا يتصل هذا الإصدار بنموذج ذكاء اصطناعي أو بحساب Instagram، ولا يرسل الرسائل. صندوق الرسائل يوضح عدم وجود اتصال، ومفتاح الرد التلقائي إعداد تجريبي محلي فقط. البيانات محفوظة على الجهاز وليست متزامنة مع السحابة.
 
-## Build locally (if Flutter is installed)
+## البناء محلياً (يتطلب تثبيت Flutter)
 ```sh
 flutter pub get
+flutter analyze
+flutter test
 flutter run
 flutter build apk --release
 ```
 
-## Build an APK with GitHub Actions
-1. Upload the contents of this folder to a GitHub repository (including the hidden `.github` folder).
-2. Open the repository's **Actions** tab and select **Build VYRA Android APK**.
-3. Click **Run workflow** (or wait for a push-triggered run).
-4. When the run succeeds, open it and download the **VYRA-Android-APK** artifact.
-
-The workflow generates the Android project scaffold in the cloud, then builds the APK. Package ID: `com.farvex.vyra`.
+## إنشاء APK عبر GitHub Actions
+يعمل سير العمل `VYRA Android APK` عند الدفع إلى فرع `main` أو يدوياً من تبويب **Actions**. عند نجاحه، نزّل artifact باسم `VYRA-APK`. معرّف الحزمة الذي يذكره إعداد سير العمل هو `com.farvex.vyra`.
