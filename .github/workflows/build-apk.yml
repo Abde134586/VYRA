@@ -1,10 +1,9 @@
-
 name: VYRA Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fix/android-apk-build]
 
 permissions:
   contents: read
@@ -21,6 +20,12 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+
+      - name: Create Android platform files if missing
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --project-name vyra .
+          fi
 
       - name: Install dependencies
         run: flutter pub get
