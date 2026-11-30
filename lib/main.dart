@@ -3,26 +3,715 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const VyraApp());
-const violet = Color(0xFF9B78FF), bg = Color(0xFF0B0B10), panel = Color(0xFF171720);
 
-class VyraApp extends StatelessWidget { const VyraApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(debugShowCheckedModeBanner:false,title:'VYRA',theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:bg,colorScheme:const ColorScheme.dark(primary:violet,secondary:Color(0xFFB89AFF),surface:panel),cardColor:panel,inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:const Color(0xFF191922),border:OutlineInputBorder(borderRadius:BorderRadius.circular(14),borderSide:BorderSide.none)),useMaterial3:true),home:const MainShell()); }
-class MainShell extends StatefulWidget {const MainShell({super.key});@override State<MainShell> createState()=>_MainShellState();}
-class _MainShellState extends State<MainShell>{int tab=0;List<Map<String,dynamic>> products=[];List<Map<String,String>> knowledge=[];String language='الدارجة الجزائرية',tone='ودود واحترافي',instructions='';bool emojis=true,autoReply=false;final store=TextEditingController(),delivery=TextEditingController(),payment=TextEditingController(),returns=TextEditingController();bool loaded=false;
- @override void initState(){super.initState();load();}
- Future<void> load()async{final p=await SharedPreferences.getInstance();setState((){products=(jsonDecode(p.getString('products')??'[]') as List).map((e)=>Map<String,dynamic>.from(e)).toList();knowledge=(jsonDecode(p.getString('knowledge')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();language=p.getString('language')??language;tone=p.getString('tone')??tone;instructions=p.getString('instructions')??'';emojis=p.getBool('emojis')??true;autoReply=p.getBool('autoReply')??false;store.text=p.getString('store')??'';delivery.text=p.getString('delivery')??'';payment.text=p.getString('payment')??'';returns.text=p.getString('returns')??'';loaded=true;});}
- Future<void> saveAll()async{final p=await SharedPreferences.getInstance();await p.setString('products',jsonEncode(products));await p.setString('knowledge',jsonEncode(knowledge));await p.setString('language',language);await p.setString('tone',tone);await p.setString('instructions',instructions);await p.setBool('emojis',emojis);await p.setBool('autoReply',autoReply);await p.setString('store',store.text);await p.setString('delivery',delivery.text);await p.setString('payment',payment.text);await p.setString('returns',returns.text);}
- void notify(String s){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
- @override Widget build(BuildContext c){final pages=[DashboardPage(products:products.length,knowledge:knowledge.length,autoReply:autoReply,onOpen:(v)=>setState(()=>tab=v)),InboxPage(),AiStudioPage(language:language,tone:tone,emojis:emojis,autoReply:autoReply,instructions:instructions,onChange:(l,t,e,a,i){setState(()=>language=l);tone=t;emojis=e;autoReply=a;instructions=i;saveAll();}),ProductsPage(products:products,onAdd:(p){setState(()=>products.add(p));saveAll();},onDelete:(i){setState(()=>products.removeAt(i));saveAll();}),MorePage(store:store,delivery:delivery,payment:payment,returns:returns,knowledge:knowledge,onSave:(){saveAll();notify('تم حفظ معلومات المتجر على الجهاز');},onAddKnowledge:(q,a){setState(()=>knowledge.add({'q':q,'a':a}));saveAll();},onDeleteKnowledge:(i){setState(()=>knowledge.removeAt(i));saveAll();})];return Scaffold(body:SafeArea(child:loaded?pages[tab]:const Center(child:CircularProgressIndicator(color:violet))),bottomNavigationBar:NavigationBar(backgroundColor:const Color(0xFF14141C),indicatorColor:violet.withOpacity(.2),selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:const [NavigationDestination(icon:Icon(Icons.dashboard_outlined),selectedIcon:Icon(Icons.dashboard),label:'الرئيسية'),NavigationDestination(icon:Icon(Icons.chat_bubble_outline),label:'المحادثات'),NavigationDestination(icon:Icon(Icons.auto_awesome_outlined),label:'VYRA AI'),NavigationDestination(icon:Icon(Icons.inventory_2_outlined),label:'المنتجات'),NavigationDestination(icon:Icon(Icons.grid_view_rounded),label:'المزيد')]));}}
-class Head extends StatelessWidget{final String title,sub;const Head(this.title,this.sub,{super.key});@override Widget build(BuildContext c)=>Padding(padding:const EdgeInsets.only(bottom:18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:25,fontWeight:FontWeight.w800)),const SizedBox(height:5),Text(sub,style:TextStyle(color:Colors.white.withOpacity(.55)))]));}
-class Panel extends StatelessWidget{final Widget child;const Panel({super.key,required this.child});@override Widget build(BuildContext c)=>Container(width:double.infinity,padding:const EdgeInsets.all(16),margin:const EdgeInsets.only(bottom:12),decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(18),border:Border.all(color:Colors.white.withOpacity(.05))),child:child);}
-class DashboardPage extends StatelessWidget{final int products,knowledge;final bool autoReply;final ValueChanged<int> onOpen;const DashboardPage({super.key,required this.products,required this.knowledge,required this.autoReply,required this.onOpen});@override Widget build(BuildContext c)=>ListView(padding:const EdgeInsets.all(18),children:[Row(children:[Container(width:45,height:45,decoration:BoxDecoration(color:violet.withOpacity(.16),borderRadius:BorderRadius.circular(14)),child:const Icon(Icons.auto_awesome,color:violet)),const SizedBox(width:12),const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('VYRA',style:TextStyle(fontWeight:FontWeight.w900,fontSize:20,letterSpacing:2)),Text('by FARVEX',style:TextStyle(fontSize:11,color:Colors.white54))]),const Spacer(),IconButton(onPressed:(){},icon:const Icon(Icons.notifications_none))]),const SizedBox(height:20),Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF38265C),Color(0xFF171720)]),borderRadius:BorderRadius.circular(22)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('مساعد متجرك الذكي',style:TextStyle(fontSize:20,fontWeight:FontWeight.bold)),const SizedBox(height:8),const Text('جهّز بيانات متجرك لتجربة مساعد المبيعات.',style:TextStyle(color:Colors.white70)),const SizedBox(height:15),Row(children:[Icon(Icons.circle,color:autoReply?Colors.green:Colors.orange,size:10),const SizedBox(width:6),Text(autoReply?'الرد التلقائي مفعّل (محلياً)':'الرد التلقائي متوقف',style:const TextStyle(fontSize:12)])])),const SizedBox(height:18),const Text('ملخص الإعداد',style:TextStyle(fontWeight:FontWeight.bold,fontSize:17)),const SizedBox(height:12),Row(children:[Expanded(child:Stat('المنتجات','$products',Icons.inventory)),const SizedBox(width:10),Expanded(child:Stat('المعرفة','$knowledge',Icons.menu_book)),const SizedBox(width:10),Expanded(child:Stat('الربط','غير متصل',Icons.link))]),const SizedBox(height:16),Panel(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('خطوات البدء',style:TextStyle(fontWeight:FontWeight.bold)),const SizedBox(height:12),StepLine('1','أضف المنتجات وأسعارها'),StepLine('2','أدخل معلومات المتجر'),StepLine('3','خصص شخصية VYRA'),StepLine('4','اختبر الإعدادات قبل ربط Instagram') ])),Panel(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Row(children:[Icon(Icons.bolt,color:violet),SizedBox(width:8),Text('اختصارات',style:TextStyle(fontWeight:FontWeight.bold))]),const SizedBox(height:10),Wrap(spacing:8,runSpacing:8,children:[ActionChip(label:const Text('إعداد AI'),avatar:const Icon(Icons.auto_awesome,size:17),onPressed:()=>onOpen(2)),ActionChip(label:const Text('إضافة منتج'),avatar:const Icon(Icons.add_box,size:17),onPressed:()=>onOpen(3)),ActionChip(label:const Text('معلومات المتجر'),avatar:const Icon(Icons.store,size:17),onPressed:()=>onOpen(4))])]))]);}
-class Stat extends StatelessWidget{final String title,value;final IconData icon;const Stat(this.title,this.value,this.icon,{super.key});@override Widget build(BuildContext c)=>Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(16)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:violet,size:18),const SizedBox(height:10),Text(value,style:const TextStyle(fontSize:16,fontWeight:FontWeight.bold)),Text(title,style:const TextStyle(fontSize:10,color:Colors.white60),maxLines:1,overflow:TextOverflow.ellipsis)]));}
-class StepLine extends StatelessWidget{final String n,t;const StepLine(this.n,this.t,{super.key});@override Widget build(BuildContext c)=>Padding(padding:const EdgeInsets.symmetric(vertical:7),child:Row(children:[CircleAvatar(radius:12,backgroundColor:violet.withOpacity(.15),child:Text(n,style:const TextStyle(color:violet,fontSize:12))),const SizedBox(width:10),Expanded(child:Text(t,style:const TextStyle(fontSize:13)))]));}
-class InboxPage extends StatelessWidget{const InboxPage({super.key});@override Widget build(BuildContext c)=>Padding(padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Head('المحادثات','Inbox · متابعة العملاء'),Panel(child:Center(child:Column(children:[const Icon(Icons.forum_outlined,size:40,color:violet),const SizedBox(height:12),const Text('لا توجد محادثات بعد'),const SizedBox(height:5),const Text('المحادثات ستظهر بعد ربط قناة الرسائل بالخادم.',style:TextStyle(color:Colors.white54),textAlign:TextAlign.center)]))) ]));}
-class AiStudioPage extends StatefulWidget{final String language,tone,instructions;final bool emojis,autoReply;final Function(String,String,bool,bool,String) onChange;const AiStudioPage({super.key,required this.language,required this.tone,required this.emojis,required this.autoReply,required this.instructions,required this.onChange});@override State<AiStudioPage> createState()=>_AiStudioPageState();}
-class _AiStudioPageState extends State<AiStudioPage>{late String language,tone;late bool emojis,autoReply;late TextEditingController instructions;@override void initState(){super.initState();language=widget.language;tone=widget.tone;emojis=widget.emojis;autoReply=widget.autoReply;instructions=TextEditingController(text:widget.instructions);}@override void didUpdateWidget(covariant AiStudioPage old){super.didUpdateWidget(old);language=widget.language;tone=widget.tone;emojis=widget.emojis;autoReply=widget.autoReply;if(instructions.text!=widget.instructions)instructions.text=widget.instructions;}void emit()=>widget.onChange(language,tone,emojis,autoReply,instructions.text);@override Widget build(BuildContext c)=>ListView(padding:const EdgeInsets.all(18),children:[const Head('VYRA AI Studio','خصّص مساعدك بدون أي برمجة'),const Panel(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('شخصية المساعد',style:TextStyle(fontWeight:FontWeight.bold)),SizedBox(height:6),Text('حدد كيف يتحدث VYRA مع زبائنك. الإعدادات تُحفظ محلياً.',style:TextStyle(color:Colors.white54))])),DropdownButtonFormField<String>(value:language,decoration:const InputDecoration(labelText:'لغة الرد'),items:['الدارجة الجزائرية','العربية الفصحى','Français','English'].map((e)=>DropdownMenuItem(value:e,child:Text(e))).toList(),onChanged:(v){if(v!=null){setState(()=>language=v);emit();}}),const SizedBox(height:12),DropdownButtonFormField<String>(value:tone,decoration:const InputDecoration(labelText:'أسلوب الرد'),items:['ودود واحترافي','مختصر ومباشر','مقنع للبيع','هادئ ورسمي'].map((e)=>DropdownMenuItem(value:e,child:Text(e))).toList(),onChanged:(v){if(v!=null){setState(()=>tone=v);emit();}}),SwitchListTile(value:emojis,onChanged:(v){setState(()=>emojis=v);emit();},title:const Text('استخدام الإيموجي'),contentPadding:EdgeInsets.zero),SwitchListTile(value:autoReply,onChanged:(v){setState(()=>autoReply=v);emit();},title:const Text('تفعيل الرد التلقائي'),subtitle:const Text('تفعيل تجريبي محلي — لا يرسل رسائل Instagram'),contentPadding:EdgeInsets.zero),const SizedBox(height:8),TextField(controller:instructions,maxLines:5,onChanged:(_)=>emit(),decoration:const InputDecoration(labelText:'تعليمات إضافية',hintText:'مثال: لا تخمّن الأسعار، اسأل عن المقاس واللون، واطلب تدخل صاحب المتجر عند الشك.')),const SizedBox(height:12),Panel(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('معاينة شخصية المساعد',style:TextStyle(fontWeight:FontWeight.bold)),const SizedBox(height:8),Text('اللغة: $language\nالأسلوب: $tone\nالإيموجي: ${emojis?'مفعّل':'متوقف'}\nالرد التلقائي: ${autoReply?'مفعّل تجريبياً':'متوقف'}',style:const TextStyle(color:Colors.white70))]))]);}}
-class ProductsPage extends StatefulWidget{final List<Map<String,dynamic>> products;final Function(Map<String,dynamic>) onAdd;final Function(int) onDelete;const ProductsPage({super.key,required this.products,required this.onAdd,required this.onDelete});@override State<ProductsPage> createState()=>_ProductsPageState();}
-class _ProductsPageState extends State<ProductsPage>{void add(){final name=TextEditingController(),price=TextEditingController(),stock=TextEditingController(),desc=TextEditingController();showDialog(context:context,builder:(d)=>AlertDialog(title:const Text('منتج جديد'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:name,decoration:const InputDecoration(labelText:'اسم المنتج')),TextField(controller:price,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'السعر بالدينار')),TextField(controller:stock,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'المخزون')),TextField(controller:desc,maxLines:3,decoration:const InputDecoration(labelText:'تفاصيل / لون / مقاس'))])),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('إلغاء')),FilledButton(onPressed:(){if(name.text.trim().isNotEmpty){widget.onAdd({'name':name.text.trim(),'price':price.text.trim(),'stock':stock.text.trim(),'desc':desc.text.trim()});Navigator.pop(d);}},child:const Text('حفظ المنتج'))]));}@override Widget build(BuildContext c)=>Column(children:[Padding(padding:const EdgeInsets.all(18),child:Row(children:[Expanded(child:Head('المنتجات','كتالوج متجرك · ${widget.products.length} منتج')),IconButton(onPressed:add,icon:const Icon(Icons.add_circle,color:violet,size:30))])),Expanded(child:widget.products.isEmpty?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.inventory_2_outlined,size:45,color:violet),const SizedBox(height:10),const Text('كتالوجك فارغ'),const SizedBox(height:5),const Text('أضف منتجاتك لتجهيز معرفة VYRA',style:TextStyle(color:Colors.white54)),const SizedBox(height:14),FilledButton.icon(onPressed:add,icon:const Icon(Icons.add),label:const Text('إضافة منتج'))])):ListView.builder(padding:const EdgeInsets.symmetric(horizontal:16),itemCount:widget.products.length,itemBuilder:(c,i){final p=widget.products[i];return Panel(child:Row(children:[const Icon(Icons.sell_outlined,color:violet),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${p['name']}',style:const TextStyle(fontWeight:FontWeight.bold)),Text('${p['price']} DZD · المخزون ${p['stock']??'—'}',style:const TextStyle(color:violet)),Text('${p['desc']}',style:const TextStyle(color:Colors.white54))])),IconButton(onPressed:()=>widget.onDelete(i),icon:const Icon(Icons.delete_outline,color:Colors.redAccent))]));}))]);}
-class MorePage extends StatefulWidget{final TextEditingController store,delivery,payment,returns;final List<Map<String,String>> knowledge;final VoidCallback onSave;final Function(String,String) onAddKnowledge;final Function(int) onDeleteKnowledge;const MorePage({super.key,required this.store,required this.delivery,required this.payment,required this.returns,required this.knowledge,required this.onSave,required this.onAddKnowledge,required this.onDeleteKnowledge});@override State<MorePage> createState()=>_MorePageState();}
-class _MorePageState extends State<MorePage>{void addKnowledge(){final q=TextEditingController(),a=TextEditingController();showDialog(context:context,builder:(d)=>AlertDialog(title:const Text('إضافة سؤال متكرر'),content:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:q,decoration:const InputDecoration(labelText:'سؤال العميل')),TextField(controller:a,maxLines:3,decoration:const InputDecoration(labelText:'الإجابة المعتمدة'))]),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('إلغاء')),FilledButton(onPressed:(){if(q.text.trim().isNotEmpty&&a.text.trim().isNotEmpty){widget.onAddKnowledge(q.text.trim(),a.text.trim());Navigator.pop(d);}},child:const Text('حفظ'))]));}
-@override Widget build(BuildContext c)=>ListView(padding:const EdgeInsets.all(18),children:[const Head('المزيد','إدارة معلومات VYRA'),const Text('معلومات المتجر',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),const SizedBox(height:12),TextField(controller:widget.store,maxLines:2,decoration:const InputDecoration(labelText:'اسم المتجر ووصفه')),const SizedBox(height:10),TextField(controller:widget.delivery,maxLines:2,decoration:const InputDecoration(labelText:'سياسة التوصيل')),const SizedBox(height:10),TextField(controller:widget.payment,maxLines:2,decoration:const InputDecoration(labelText:'طرق الدفع')),const SizedBox(height:10),TextField(controller:widget.returns,maxLines:2,decoration:const InputDecoration(labelText:'الاستبدال والإرجاع')),const SizedBox(height:12),FilledButton.icon(onPressed:widget.onSave,icon:const Icon(Icons.save),label:const Text('حفظ معلومات المتجر')),const SizedBox(height:20),Row(children:[const Expanded(child:Text('قاعدة معرفة المتجر',style:TextStyle(fontWeight:FontWeight.bold,fontSize:18))),IconButton(onPressed:addKnowledge,icon:const Icon(Icons.add_circle,color:violet))]),Text('أضف إجابات دقيقة للأسئلة المتكررة.',style:TextStyle(color:Colors.white.withOpacity(.55))),const SizedBox(height:8),if(widget.knowledge.isEmpty)const Panel(child:Text('لم تضف أسئلة بعد.')),for(int i=0;i<widget.knowledge.length;i++)Panel(child:Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(widget.knowledge[i]['q']??'',style:const TextStyle(fontWeight:FontWeight.bold)),const SizedBox(height:4),Text(widget.knowledge[i]['a']??'',style:const TextStyle(color:Colors.white60))])),IconButton(onPressed:()=>widget.onDeleteKnowledge(i),icon:const Icon(Icons.delete_outline,color:Colors.redAccent))])),const SizedBox(height:14),const Panel(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('عن VYRA',style:TextStyle(fontWeight:FontWeight.bold,letterSpacing:1.5)),SizedBox(height:5),Text('Virtual Yield & Response Assistant',style:TextStyle(color:Colors.white60)),SizedBox(height:5),Text('FARVEX product · Local prototype',style:TextStyle(color:violet,fontSize:12))]))]);}
+const violet = Color(0xFF9B78FF);
+const background = Color(0xFF0B0B10);
+const panel = Color(0xFF171720);
+
+class VyraApp extends StatelessWidget {
+  const VyraApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'VYRA',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: background,
+        colorScheme: const ColorScheme.dark(primary: violet, surface: panel),
+        useMaterial3: true,
+      ),
+      home: const MainShell(),
+    );
+  }
+}
+
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int tab = 0;
+  bool loaded = false;
+  bool autoReply = false;
+  bool emojis = true;
+  String language = 'الدارجة الجزائرية';
+  String tone = 'ودود واحترافي';
+  String instructions = '';
+  final store = TextEditingController();
+  final delivery = TextEditingController();
+  final payment = TextEditingController();
+  final returns = TextEditingController();
+  List<Map<String, dynamic>> products = [];
+  List<Map<String, String>> knowledge = [];
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedProducts = jsonDecode(prefs.getString('products') ?? '[]') as List;
+    final savedKnowledge = jsonDecode(prefs.getString('knowledge') ?? '[]') as List;
+    if (!mounted) return;
+    setState(() {
+      products = savedProducts.map((e) => Map<String, dynamic>.from(e)).toList();
+      knowledge = savedKnowledge.map((e) => Map<String, String>.from(e)).toList();
+      language = prefs.getString('language') ?? language;
+      tone = prefs.getString('tone') ?? tone;
+      instructions = prefs.getString('instructions') ?? '';
+      autoReply = prefs.getBool('autoReply') ?? false;
+      emojis = prefs.getBool('emojis') ?? true;
+      store.text = prefs.getString('store') ?? '';
+      delivery.text = prefs.getString('delivery') ?? '';
+      payment.text = prefs.getString('payment') ?? '';
+      returns.text = prefs.getString('returns') ?? '';
+      loaded = true;
+    });
+  }
+
+  Future<void> save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('products', jsonEncode(products));
+    await prefs.setString('knowledge', jsonEncode(knowledge));
+    await prefs.setString('language', language);
+    await prefs.setString('tone', tone);
+    await prefs.setString('instructions', instructions);
+    await prefs.setBool('autoReply', autoReply);
+    await prefs.setBool('emojis', emojis);
+    await prefs.setString('store', store.text);
+    await prefs.setString('delivery', delivery.text);
+    await prefs.setString('payment', payment.text);
+    await prefs.setString('returns', returns.text);
+  }
+
+  void toast(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  void dispose() {
+    store.dispose();
+    delivery.dispose();
+    payment.dispose();
+    returns.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = <Widget>[
+      DashboardPage(
+        productCount: products.length,
+        knowledgeCount: knowledge.length,
+        autoReply: autoReply,
+        onNavigate: (value) => setState(() => tab = value),
+      ),
+      const InboxPage(),
+      AiPage(
+        language: language,
+        tone: tone,
+        emojis: emojis,
+        autoReply: autoReply,
+        instructions: instructions,
+        onChanged: (l, t, e, a, i) {
+          setState(() {
+            language = l;
+            tone = t;
+            emojis = e;
+            autoReply = a;
+            instructions = i;
+          });
+          save();
+        },
+      ),
+      ProductsPage(
+        products: products,
+        onAdd: (product) {
+          setState(() => products.add(product));
+          save();
+        },
+        onDelete: (index) {
+          setState(() => products.removeAt(index));
+          save();
+        },
+      ),
+      MorePage(
+        store: store,
+        delivery: delivery,
+        payment: payment,
+        returns: returns,
+        knowledge: knowledge,
+        onSave: () async {
+          await save();
+          toast('تم حفظ معلومات المتجر على الجهاز');
+        },
+        onAddKnowledge: (q, a) {
+          setState(() => knowledge.add({'q': q, 'a': a}));
+          save();
+        },
+        onDeleteKnowledge: (index) {
+          setState(() => knowledge.removeAt(index));
+          save();
+        },
+      ),
+    ];
+
+    return Scaffold(
+      body: SafeArea(
+        child: loaded
+            ? pages[tab]
+            : const Center(child: CircularProgressIndicator(color: violet)),
+      ),
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: const Color(0xFF14141C),
+        selectedIndex: tab,
+        onDestinationSelected: (value) => setState(() => tab = value),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'الرئيسية'),
+          NavigationDestination(icon: Icon(Icons.chat_bubble_outline), label: 'المحادثات'),
+          NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), label: 'VYRA AI'),
+          NavigationDestination(icon: Icon(Icons.inventory_2_outlined), label: 'المنتجات'),
+          NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'المزيد'),
+        ],
+      ),
+    );
+  }
+}
+
+class PageHeader extends StatelessWidget {
+  const PageHeader(this.title, this.subtitle, {super.key});
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 5),
+            Text(subtitle, style: const TextStyle(color: Colors.white60)),
+          ],
+        ),
+      );
+}
+
+class AppPanel extends StatelessWidget {
+  const AppPanel({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: panel,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withOpacity(.06)),
+        ),
+        child: child,
+      );
+}
+
+class DashboardPage extends StatelessWidget {
+  const DashboardPage({
+    super.key,
+    required this.productCount,
+    required this.knowledgeCount,
+    required this.autoReply,
+    required this.onNavigate,
+  });
+
+  final int productCount;
+  final int knowledgeCount;
+  final bool autoReply;
+  final ValueChanged<int> onNavigate;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.auto_awesome, color: violet, size: 32),
+              SizedBox(width: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('VYRA', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 21, letterSpacing: 2)),
+                  Text('by FARVEX', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          AppPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('مساعد متجرك الذكي', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                const Text('جهّز بيانات متجرك لتجربة مساعد المبيعات.', style: TextStyle(color: Colors.white70)),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Icon(Icons.circle, size: 10, color: autoReply ? Colors.green : Colors.orange),
+                    const SizedBox(width: 8),
+                    Text(autoReply ? 'الرد التلقائي مفعّل محلياً' : 'الرد التلقائي متوقف'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(child: _StatCard('المنتجات', '$productCount', Icons.inventory_2)),
+              const SizedBox(width: 10),
+              Expanded(child: _StatCard('المعرفة', '$knowledgeCount', Icons.menu_book)),
+              const SizedBox(width: 10),
+              const Expanded(child: _StatCard('Instagram', 'غير متصل', Icons.link)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const AppPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('خطوات البدء', style: TextStyle(fontWeight: FontWeight.bold)),
+                SizedBox(height: 12),
+                Text('1. أضف المنتجات وأسعارها'),
+                SizedBox(height: 8),
+                Text('2. أدخل معلومات المتجر'),
+                SizedBox(height: 8),
+                Text('3. خصص شخصية VYRA'),
+                SizedBox(height: 8),
+                Text('4. اختبر الإعدادات قبل ربط Instagram'),
+              ],
+            ),
+          ),
+          AppPanel(
+            child: Wrap(
+              spacing: 8,
+              children: [
+                ActionChip(label: const Text('إعداد AI'), onPressed: () => onNavigate(2)),
+                ActionChip(label: const Text('إضافة منتج'), onPressed: () => onNavigate(3)),
+                ActionChip(label: const Text('معلومات المتجر'), onPressed: () => onNavigate(4)),
+              ],
+            ),
+          ),
+        ],
+      );
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard(this.label, this.value, this.icon);
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: violet, size: 19),
+            const SizedBox(height: 10),
+            Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(label, style: const TextStyle(fontSize: 11, color: Colors.white60)),
+          ],
+        ),
+      );
+}
+
+class InboxPage extends StatelessWidget {
+  const InboxPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PageHeader('المحادثات', 'Inbox · متابعة العملاء'),
+            AppPanel(
+              child: Center(
+                child: Column(
+                  children: [
+                    Icon(Icons.forum_outlined, size: 42, color: violet),
+                    SizedBox(height: 12),
+                    Text('لا توجد محادثات بعد'),
+                    SizedBox(height: 6),
+                    Text(
+                      'ستظهر المحادثات بعد ربط قناة الرسائل بالخادم.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white54),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class AiPage extends StatefulWidget {
+  const AiPage({
+    super.key,
+    required this.language,
+    required this.tone,
+    required this.emojis,
+    required this.autoReply,
+    required this.instructions,
+    required this.onChanged,
+  });
+
+  final String language;
+  final String tone;
+  final bool emojis;
+  final bool autoReply;
+  final String instructions;
+  final void Function(String, String, bool, bool, String) onChanged;
+
+  @override
+  State<AiPage> createState() => _AiPageState();
+}
+
+class _AiPageState extends State<AiPage> {
+  late String language;
+  late String tone;
+  late bool emojis;
+  late bool autoReply;
+  late final TextEditingController instructions;
+
+  @override
+  void initState() {
+    super.initState();
+    language = widget.language;
+    tone = widget.tone;
+    emojis = widget.emojis;
+    autoReply = widget.autoReply;
+    instructions = TextEditingController(text: widget.instructions);
+  }
+
+  @override
+  void dispose() {
+    instructions.dispose();
+    super.dispose();
+  }
+
+  void emit() => widget.onChanged(language, tone, emojis, autoReply, instructions.text);
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const PageHeader('VYRA AI Studio', 'خصّص مساعدك بدون برمجة'),
+          DropdownButtonFormField<String>(
+            value: language,
+            decoration: const InputDecoration(labelText: 'لغة الرد'),
+            items: ['الدارجة الجزائرية', 'العربية الفصحى', 'Français', 'English']
+                .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+                .toList(),
+            onChanged: (value) {
+              if (value == null) return;
+              setState(() => language = value);
+              emit();
+            },
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: tone,
+            decoration: const InputDecoration(labelText: 'أسلوب الرد'),
+            items: ['ودود واحترافي', 'مختصر ومباشر', 'مقنع للبيع', 'هادئ ورسمي']
+                .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+                .toList(),
+            onChanged: (value) {
+              if (value == null) return;
+              setState(() => tone = value);
+              emit();
+            },
+          ),
+          SwitchListTile(
+            value: emojis,
+            onChanged: (value) {
+              setState(() => emojis = value);
+              emit();
+            },
+            title: const Text('استخدام الإيموجي'),
+          ),
+          SwitchListTile(
+            value: autoReply,
+            onChanged: (value) {
+              setState(() => autoReply = value);
+              emit();
+            },
+            title: const Text('تفعيل الرد التلقائي التجريبي'),
+            subtitle: const Text('محلي فقط — لا يرسل رسائل Instagram'),
+          ),
+          TextField(
+            controller: instructions,
+            maxLines: 4,
+            onChanged: (_) => emit(),
+            decoration: const InputDecoration(
+              labelText: 'تعليمات إضافية',
+              hintText: 'مثال: لا تخمّن الأسعار، واسأل عن المقاس واللون.',
+            ),
+          ),
+          const SizedBox(height: 14),
+          AppPanel(
+            child: Text('اللغة: $language\nالأسلوب: $tone\nالإيموجي: ${emojis ? "مفعّل" : "متوقف"}'),
+          ),
+        ],
+      );
+}
+
+class ProductsPage extends StatelessWidget {
+  const ProductsPage({
+    super.key,
+    required this.products,
+    required this.onAdd,
+    required this.onDelete,
+  });
+
+  final List<Map<String, dynamic>> products;
+  final ValueChanged<Map<String, dynamic>> onAdd;
+  final ValueChanged<int> onDelete;
+
+  void addProduct(BuildContext context) {
+    final name = TextEditingController();
+    final price = TextEditingController();
+    final stock = TextEditingController();
+    final details = TextEditingController();
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('منتج جديد'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم المنتج')),
+              TextField(controller: price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر بالدينار')),
+              TextField(controller: stock, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المخزون')),
+              TextField(controller: details, decoration: const InputDecoration(labelText: 'تفاصيل المنتج')),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(
+            onPressed: () {
+              if (name.text.trim().isNotEmpty) {
+                onAdd({
+                  'name': name.text.trim(),
+                  'price': price.text.trim(),
+                  'stock': stock.text.trim(),
+                  'details': details.text.trim(),
+                });
+                Navigator.pop(dialogContext);
+              }
+            },
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                const Expanded(child: PageHeader('المنتجات', 'كتالوج متجرك')),
+                IconButton(
+                  onPressed: () => addProduct(context),
+                  icon: const Icon(Icons.add_circle, color: violet, size: 30),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: products.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.inventory_2_outlined, size: 44, color: violet),
+                        const SizedBox(height: 10),
+                        const Text('كتالوجك فارغ'),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          onPressed: () => addProduct(context),
+                          icon: const Icon(Icons.add),
+                          label: const Text('إضافة منتج'),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: products.length,
+                    itemBuilder: (context, index) {
+                      final product = products[index];
+                      return AppPanel(
+                        child: Row(
+                          children: [
+                            const Icon(Icons.sell_outlined, color: violet),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('${product['name']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                                  Text('${product['price']} DZD · المخزون ${product['stock']}',
+                                      style: const TextStyle(color: violet)),
+                                  Text('${product['details']}', style: const TextStyle(color: Colors.white54)),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => onDelete(index),
+                              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      );
+}
+
+class MorePage extends StatelessWidget {
+  const MorePage({
+    super.key,
+    required this.store,
+    required this.delivery,
+    required this.payment,
+    required this.returns,
+    required this.knowledge,
+    required this.onSave,
+    required this.onAddKnowledge,
+    required this.onDeleteKnowledge,
+  });
+
+  final TextEditingController store;
+  final TextEditingController delivery;
+  final TextEditingController payment;
+  final TextEditingController returns;
+  final List<Map<String, String>> knowledge;
+  final VoidCallback onSave;
+  final void Function(String, String) onAddKnowledge;
+  final ValueChanged<int> onDeleteKnowledge;
+
+  void addKnowledgeDialog(BuildContext context) {
+    final question = TextEditingController();
+    final answer = TextEditingController();
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إضافة سؤال متكرر'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: question, decoration: const InputDecoration(labelText: 'سؤال العميل')),
+            TextField(controller: answer, maxLines: 3, decoration: const InputDecoration(labelText: 'الإجابة المعتمدة')),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(
+            onPressed: () {
+              if (question.text.trim().isNotEmpty && answer.text.trim().isNotEmpty) {
+                onAddKnowledge(question.text.trim(), answer.text.trim());
+                Navigator.pop(dialogContext);
+              }
+            },
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const PageHeader('المزيد', 'إدارة معلومات VYRA'),
+          const Text('معلومات المتجر', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          TextField(controller: store, decoration: const InputDecoration(labelText: 'اسم المتجر ووصفه')),
+          const SizedBox(height: 10),
+          TextField(controller: delivery, decoration: const InputDecoration(labelText: 'سياسة التوصيل')),
+          const SizedBox(height: 10),
+          TextField(controller: payment, decoration: const InputDecoration(labelText: 'طرق الدفع')),
+          const SizedBox(height: 10),
+          TextField(controller: returns, decoration: const InputDecoration(labelText: 'الاستبدال والإرجاع')),
+          const SizedBox(height: 12),
+          FilledButton.icon(onPressed: onSave, icon: const Icon(Icons.save), label: const Text('حفظ معلومات المتجر')),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              const Expanded(child: Text('قاعدة معرفة المتجر', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18))),
+              IconButton(
+                onPressed: () => addKnowledgeDialog(context),
+                icon: const Icon(Icons.add_circle, color: violet),
+              ),
+            ],
+          ),
+          if (knowledge.isEmpty) const AppPanel(child: Text('لم تضف أسئلة بعد.')),
+          for (var index = 0; index < knowledge.length; index++)
+            AppPanel(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(knowledge[index]['q'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        Text(knowledge[index]['a'] ?? '', style: const TextStyle(color: Colors.white60)),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => onDeleteKnowledge(index),
+                    icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 14),
+          const AppPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('عن VYRA', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+                SizedBox(height: 5),
+                Text('Virtual Yield & Response Assistant', style: TextStyle(color: Colors.white60)),
+                SizedBox(height: 5),
+                Text('FARVEX product · Local prototype', style: TextStyle(color: violet, fontSize: 12)),
+              ],
+            ),
+          ),
+        ],
+      );
+}
