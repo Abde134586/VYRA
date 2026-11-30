@@ -164,10 +164,12 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return Scaffold(
-      body: SafeArea(
-        child: loaded
-            ? pages[tab]
-            : const Center(child: CircularProgressIndicator(color: violet)),
+      body: Stack(
+        children: [
+          SafeArea(child: loaded ? pages[tab] : const Center(child: CircularProgressIndicator(color: violet))),
+          Positioned(left: 12, top: 12, child: VyraQuickAssistant(products: products, knowledge: knowledge,
+            storeInfo: store.text, delivery: delivery.text, payment: payment.text, returnsInfo: returns.text)),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         backgroundColor: const Color(0xFF14141C),
@@ -183,6 +185,42 @@ class _MainShellState extends State<MainShell> {
       ),
     );
   }
+}
+
+class VyraQuickAssistant extends StatefulWidget {
+  const VyraQuickAssistant({super.key, required this.products, required this.knowledge, required this.storeInfo, required this.delivery, required this.payment, required this.returnsInfo});
+  final List<Map<String, dynamic>> products;
+  final List<Map<String, String>> knowledge;
+  final String storeInfo, delivery, payment, returnsInfo;
+  @override State<VyraQuickAssistant> createState() => _VyraQuickAssistantState();
+}
+class _VyraQuickAssistantState extends State<VyraQuickAssistant> {
+  bool open = false;
+  final input = TextEditingController();
+  final scroll = ScrollController();
+  final messages = <Map<String,String>>[{'role':'assistant','text':'سلام! أنا VYRA. اسألني عن المنتجات أو التوصيل والدفع، أو اطلب مني صياغة رد للعميل.'}];
+  @override void dispose(){input.dispose();scroll.dispose();super.dispose();}
+  String answer(String raw) {
+    final q=raw.toLowerCase();
+    for(final k in widget.knowledge){final question=(k['q']??'').toLowerCase();if(question.isNotEmpty&&(q.contains(question)||question.split(' ').any((w)=>w.length>3&&q.contains(w))))return k['a']??'';}
+    for(final p in widget.products){final n=(p['name']??'').toString();if(n.isNotEmpty&&q.contains(n.toLowerCase()))return 'المنتج: '+n+'\\nالسعر: '+(p['price']??'').toString()+' دج\\nالمخزون: '+(p['stock']??'').toString()+'\\nالتفاصيل: '+(p['details']??'').toString();}
+    if(q.contains('سعر')||q.contains('price')||q.contains('بشحال'))return widget.products.isEmpty?'مازال ما سجلت حتى منتج. أضفه من صفحة المنتجات.':'الأسعار المسجلة:\\n'+widget.products.map((p)=>'- '+(p['name']??'').toString()+': '+(p['price']??'').toString()+' دج، المخزون '+(p['stock']??'').toString()).join('\\n');
+    if(q.contains('توصيل')||q.contains('delivery')||q.contains('شحن'))return widget.delivery.isNotEmpty?'معلومات التوصيل:\\n'+widget.delivery:'سياسة التوصيل غير مسجلة بعد. أضفها في معلومات المتجر.';
+    if(q.contains('دفع')||q.contains('payment'))return widget.payment.isNotEmpty?'طرق الدفع:\\n'+widget.payment:'طرق الدفع غير مسجلة.';
+    if(q.contains('رجع')||q.contains('استبدال')||q.contains('return'))return widget.returnsInfo.isNotEmpty?'سياسة الإرجاع:\\n'+widget.returnsInfo:'سياسة الإرجاع غير مسجلة.';
+    if(q.contains('متجر')||q.contains('store'))return widget.storeInfo.isNotEmpty?'معلومات المتجر:\\n'+widget.storeInfo:'أضف معلومات المتجر من صفحة المزيد.';
+    if(q.contains('اكتب')||q.contains('صياغ')||q.contains('رد')||q.contains('reply'))return 'اقتراح رد:\\nأهلاً وسهلاً 👋 يسعدنا اهتمامك! أخبرنا بالتفاصيل التي تحتاجها وسنساعدك بكل سرور.\\n\\nأرسل لي رسالة العميل ومعلومات المنتج لأصيغ ردًا أدق.';
+    return 'أقدر أبحث في المنتجات والأسعار والمخزون ومعلومات التوصيل والدفع والإرجاع والأسئلة المحفوظة. لم أجد معلومة مؤكدة لهذا السؤال؛ أضفها إلى قاعدة المعرفة حتى لا أخمّن.\\n\\nمساعد محلي تجريبي وليس AI متصلًا.';
+  }
+  void send(){final t=input.text.trim();if(t.isEmpty)return;setState(()=>messages.addAll([{'role':'user','text':t},{'role':'assistant','text':answer(t)}]));input.clear();WidgetsBinding.instance.addPostFrameCallback((_){if(scroll.hasClients)scroll.animateTo(scroll.position.maxScrollExtent,duration:const Duration(milliseconds:220),curve:Curves.easeOut);});}
+  @override Widget build(BuildContext context)=>Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+    InkWell(onTap:()=>setState(()=>open=!open),borderRadius:BorderRadius.circular(30),child:Container(padding:const EdgeInsets.all(11),decoration:BoxDecoration(color:const Color(0xFF211A32),borderRadius:BorderRadius.circular(30),border:Border.all(color:violet.withOpacity(.7)),boxShadow:[BoxShadow(color:violet.withOpacity(.2),blurRadius:14)]),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.auto_awesome,color:violet),if(!open)const Padding(padding:EdgeInsets.only(left:6),child:Text('VYRA',style:TextStyle(fontWeight:FontWeight.bold)))]))),
+    if(open)Container(width:MediaQuery.of(context).size.width*.86,height:400,margin:const EdgeInsets.only(top:8),decoration:BoxDecoration(color:const Color(0xFF15151E),borderRadius:BorderRadius.circular(18),border:Border.all(color:violet.withOpacity(.45)),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.35),blurRadius:20)]),child:Column(children:[
+      ListTile(leading:const Icon(Icons.auto_awesome,color:violet),title:const Text('VYRA Assistant'),subtitle:const Text('مساعد داخل التطبيق'),trailing:IconButton(onPressed:()=>setState(()=>open=false),icon:const Icon(Icons.close))),
+      Expanded(child:ListView(controller:scroll,padding:const EdgeInsets.all(10),children:messages.map((m)=>Align(alignment:m['role']=='user'?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.all(10),constraints:const BoxConstraints(maxWidth:280),decoration:BoxDecoration(color:m['role']=='user'?const Color(0xFF302343):const Color(0xFF22222C),borderRadius:BorderRadius.circular(13)),child:Text(m['text']??'',style:const TextStyle(fontSize:13)))).toList())),
+      Padding(padding:const EdgeInsets.all(8),child:Row(children:[Expanded(child:TextField(controller:input,onSubmitted:(_)=>send(),minLines:1,maxLines:3,decoration:InputDecoration(hintText:'اسأل VYRA...',filled:true,fillColor:const Color(0xFF20202A),border:OutlineInputBorder(borderRadius:BorderRadius.circular(13),borderSide:BorderSide.none)))),IconButton(onPressed:send,icon:const Icon(Icons.send,color:violet))]))
+    ]))
+  ]);
 }
 
 class PageHeader extends StatelessWidget {
